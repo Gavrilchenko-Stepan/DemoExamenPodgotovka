@@ -164,7 +164,6 @@
             this.Text = "Каталог товаров";
             this.ResumeLayout(false);
             this.PerformLayout();
-
         }
     }
 }

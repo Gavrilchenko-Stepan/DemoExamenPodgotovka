@@ -25,52 +25,46 @@ namespace Forms
             LoadCategoriesAndManufacturers();
             if (article != null) LoadProductData();
 
-            // Кнопки только закрывают форму, никаких действий с БД
+            // Кнопки – только закрывают форму, без сохранения
             btnSave.Click += (s, e) => this.Close();
             btnCancel.Click += (s, e) => this.Close();
-            btnLoadPhoto.Click += (s, e) =>
-            {
-                // Заглушка: показываем сообщение, что загрузка фото не реализована
-                MessageBox.Show("Загрузка фото не реализована.", "Информация");
-            };
+            btnLoadPhoto.Click += BtnLoadPhoto_Click;
         }
 
         private void LoadCategoriesAndManufacturers()
         {
-            DataTable dtCat = DB.Query("SELECT DISTINCT category FROM products WHERE category IS NOT NULL AND category != ''");
             cmbCategory.Items.Clear();
-            foreach (DataRow row in dtCat.Rows) cmbCategory.Items.Add(row["category"].ToString());
+            foreach (string cat in DB.GetCategories())
+                cmbCategory.Items.Add(cat);
 
-            DataTable dtMan = DB.Query("SELECT DISTINCT manufacturer FROM products WHERE manufacturer IS NOT NULL AND manufacturer != ''");
             cmbManufacturer.Items.Clear();
-            foreach (DataRow row in dtMan.Rows) cmbManufacturer.Items.Add(row["manufacturer"].ToString());
+            foreach (string man in DB.GetManufacturers())
+                cmbManufacturer.Items.Add(man);
         }
 
         private void LoadProductData()
         {
-            DataTable dt = DB.Query($"SELECT * FROM products WHERE article = '{_article}'");
-            if (dt.Rows.Count == 0) return;
-            DataRow row = dt.Rows[0];
-            txtArticle.Text = row["article"].ToString();
-            txtName.Text = row["name"].ToString();
-            txtUnit.Text = row["unit"].ToString();
-            nudPrice.Value = Convert.ToDecimal(row["price"]);
-            txtSupplier.Text = row["supplier"]?.ToString();
-            cmbManufacturer.Text = row["manufacturer"]?.ToString();
-            cmbCategory.Text = row["category"]?.ToString();
-            nudDiscount.Value = Convert.ToInt32(row["current_discount"]);
-            nudStock.Value = Convert.ToInt32(row["stock_quantity"]);
-            txtDescription.Text = row["description"]?.ToString();
-            string photo = row["photo"]?.ToString();
-            if (!string.IsNullOrEmpty(photo))
+            Product product = DB.GetProductByArticle(_article);
+            if (product == null) return;
+            txtArticle.Text = product.Article;
+            txtName.Text = product.Name;
+            txtUnit.Text = product.Unit;
+            nudPrice.Value = product.Price;
+            txtSupplier.Text = product.Supplier;
+            cmbManufacturer.Text = product.Manufacturer;
+            cmbCategory.Text = product.Category;
+            nudDiscount.Value = product.CurrentDiscount;
+            nudStock.Value = product.StockQuantity;
+            txtDescription.Text = product.Description;
+            if (!string.IsNullOrEmpty(product.Photo))
             {
-                string path = Path.Combine(Application.StartupPath, "ProductPhotos", photo);
+                string path = Path.Combine(Application.StartupPath, "ProductPhotos", product.Photo);
                 if (File.Exists(path)) pbPhoto.Image = Image.FromFile(path);
             }
             txtArticle.ReadOnly = true;
         }
 
-        private void btnLoadPhoto_Click(object sender, EventArgs e)
+        private void BtnLoadPhoto_Click(object sender, EventArgs e)
         {
             using (OpenFileDialog ofd = new OpenFileDialog())
             {

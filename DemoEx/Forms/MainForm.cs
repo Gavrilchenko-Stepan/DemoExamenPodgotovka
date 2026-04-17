@@ -18,11 +18,13 @@ namespace Forms
         public MainForm()
         {
             InitializeComponent();
-            bool isAdmin = LoginForm.UserRole == "Администратор";
+            bool isAdmin = LoginForm.CurrentUser.IsAdmin;
+            bool isManager = LoginForm.CurrentUser.IsManager;
+            bool canFilter = isAdmin || isManager;
+
             btnAdd.Visible = isAdmin;
             btnEdit.Visible = isAdmin;
             btnDelete.Visible = isAdmin;
-            bool canFilter = (LoginForm.UserRole == "Менеджер" || isAdmin);
             txtSearch.Visible = canFilter;
             cmbSortBy.Visible = canFilter;
             cmbFilterSupplier.Visible = canFilter;
@@ -30,7 +32,7 @@ namespace Forms
             lblSort.Visible = canFilter;
             lblFilter.Visible = canFilter;
 
-            lblUser.Text = "Пользователь: " + LoginForm.UserFullName + " (" + LoginForm.UserRole + ")";
+            lblUser.Text = "Пользователь: " + LoginForm.CurrentUser.FullName + " (" + LoginForm.CurrentUser.Role + ")";
 
             this.Load += MainForm_Load;
             txtSearch.TextChanged += (s, e) => LoadProducts();
@@ -52,44 +54,31 @@ namespace Forms
 
         private void LoadSuppliersFilter()
         {
-            DataTable dt = DB.Query("SELECT DISTINCT supplier FROM products WHERE supplier IS NOT NULL AND supplier != ''");
+            var suppliers = DB.GetSuppliers();
             cmbFilterSupplier.Items.Clear();
             cmbFilterSupplier.Items.Add("Все поставщики");
-            foreach (DataRow row in dt.Rows)
-                cmbFilterSupplier.Items.Add(row["supplier"].ToString());
+            foreach (string s in suppliers)
+                cmbFilterSupplier.Items.Add(s);
             cmbFilterSupplier.SelectedIndex = 0;
         }
 
         private void LoadProducts()
         {
-            string sql = "SELECT article, name, unit, price, supplier, manufacturer, category, current_discount, stock_quantity, description, photo FROM products WHERE 1=1";
-
             string search = txtSearch.Text.Trim();
-            if (!string.IsNullOrEmpty(search))
-                sql += $" AND (name LIKE '%{search}%' OR description LIKE '%{search}%' OR category LIKE '%{search}%' OR manufacturer LIKE '%{search}%' OR supplier LIKE '%{search}%')";
-
-            if (cmbFilterSupplier.SelectedIndex > 0)
-                sql += $" AND supplier = '{cmbFilterSupplier.SelectedItem}'";
-
+            string supplier = cmbFilterSupplier.SelectedItem?.ToString();
             string sort = cmbSortBy.SelectedItem?.ToString();
-            if (sort == "Цена ↑") sql += " ORDER BY price";
-            else if (sort == "Цена ↓") sql += " ORDER BY price DESC";
-            else if (sort == "Остаток ↑") sql += " ORDER BY stock_quantity";
-            else if (sort == "Остаток ↓") sql += " ORDER BY stock_quantity DESC";
-            else sql += " ORDER BY name";
-
-            DataTable dt = DB.Query(sql);
-            DisplayProducts(dt);
+            List<Product> products = DB.GetProducts(search, supplier, sort);
+            DisplayProducts(products);
         }
 
-        private void DisplayProducts(DataTable dt)
+        private void DisplayProducts(List<Product> products)
         {
             flowLayoutPanel.Controls.Clear();
             selectedCard = null;
-            foreach (DataRow row in dt.Rows)
+            foreach (Product p in products)
             {
                 ProductCard card = new ProductCard();
-                card.SetData(row);
+                card.SetProduct(p);
                 card.CardClicked += (s, e) =>
                 {
                     if (selectedCard != null) selectedCard.SetSelected(false);
@@ -110,7 +99,7 @@ namespace Forms
         {
             if (selectedCard == null)
             {
-                MessageBox.Show("Выберите товар (кликните на карточку).", "Информация");
+                MessageBox.Show("Выберите товар (кликните на карточку).");
                 return;
             }
             using (ProductEditForm form = new ProductEditForm(selectedCard.GetArticle()))
@@ -121,7 +110,7 @@ namespace Forms
         {
             if (selectedCard == null)
             {
-                MessageBox.Show("Выберите товар.", "Информация");
+                MessageBox.Show("Выберите товар.");
                 return;
             }
             MessageBox.Show("Удаление товара не реализовано (демонстрационный режим).", "Информация");

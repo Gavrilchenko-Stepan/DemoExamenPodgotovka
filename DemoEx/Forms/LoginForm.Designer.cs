@@ -7,6 +7,8 @@
         private System.Windows.Forms.TextBox txtPassword;
         private System.Windows.Forms.Button btnLogin;
         private System.Windows.Forms.Button btnGuest;
+        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Label label2;
 
         protected override void Dispose(bool disposing)
         {
@@ -86,11 +88,7 @@
             this.Text = "Авторизация";
             this.ResumeLayout(false);
             this.PerformLayout();
-
         }
-
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Label label2;
     }
 }
 

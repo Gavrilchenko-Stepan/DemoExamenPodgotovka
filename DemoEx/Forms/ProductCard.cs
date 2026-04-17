@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MyLibrary;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -20,7 +21,6 @@ namespace Forms
         public ProductCard()
         {
             InitializeComponent();
-            // Навешиваем клик на всю карточку и её части
             this.Click += (s, e) => OnCardClick();
             panel2.Click += (s, e) => OnCardClick();
             panel1.Click += (s, e) => OnCardClick();
@@ -32,52 +32,38 @@ namespace Forms
 
         public string GetArticle() => _article;
 
-        public void SetData(DataRow row)
+        public void SetProduct(Product product)
         {
-            _article = row["article"].ToString();
-            string name = row["name"].ToString();
-            decimal price = Convert.ToDecimal(row["price"]);
-            int discount = Convert.ToInt32(row["current_discount"]);
-            int stock = Convert.ToInt32(row["stock_quantity"]);
-            string photo = row["photo"]?.ToString();
-            string category = row["category"]?.ToString();
-            string supplier = row["supplier"]?.ToString();
-            string manufacturer = row["manufacturer"]?.ToString();
-            string unit = row["unit"]?.ToString();
-            string description = row["description"]?.ToString();
+            _article = product.Article;
+            lblCategory.Text = product.Category ?? "—";
+            lblName.Text = product.Name;
+            lblDescription.Text = "Описание: " + (string.IsNullOrEmpty(product.Description) ? "—" : product.Description);
+            lblManufacturer.Text = "Производитель: " + (product.Manufacturer ?? "—");
+            lblSupplier.Text = "Поставщик: " + (product.Supplier ?? "—");
+            lblUnit.Text = "Ед.изм: " + product.Unit;
+            lblStock.Text = "Остаток: " + product.StockQuantity + " шт.";
+            lblDiscount.Text = product.CurrentDiscount + "%";
 
-            lblCategory.Text = category ?? "—";
-            lblName.Text = name;
-            lblDescription.Text = "Описание: " + (string.IsNullOrEmpty(description) ? "—" : description);
-            lblManufacturer.Text = "Производитель: " + (manufacturer ?? "—");
-            lblSupplier.Text = "Поставщик: " + (supplier ?? "—");
-            lblUnit.Text = "Ед.изм: " + unit;
-            lblStock.Text = "Остаток: " + stock + " шт.";
-            lblDiscount.Text = discount + "%";
-
-            // Отображение цены
-            if (discount > 0)
+            if (product.CurrentDiscount > 0)
             {
-                decimal final = price * (100 - discount) / 100;
-                lblPrice.Text = $"{price:F2} ₽ → {final:F2} ₽";
+                decimal final = product.Price * (100 - product.CurrentDiscount) / 100;
+                lblPrice.Text = $"{product.Price:F2} ₽ → {final:F2} ₽";
                 lblPrice.Font = new Font(lblPrice.Font, FontStyle.Bold);
             }
             else
             {
-                lblPrice.Text = $"{price:F2} ₽";
+                lblPrice.Text = $"{product.Price:F2} ₽";
             }
 
-            // Фон карточки
-            if (stock == 0) this.BackColor = Color.LightBlue;
-            else if (discount > 15) this.BackColor = Color.FromArgb(46, 139, 87);
+            if (product.StockQuantity == 0) this.BackColor = Color.LightBlue;
+            else if (product.CurrentDiscount > 15) this.BackColor = Color.FromArgb(46, 139, 87);
             else this.BackColor = Color.White;
 
             _originalBackColor = this.BackColor;
 
-            // Фото
-            if (!string.IsNullOrEmpty(photo))
+            if (!string.IsNullOrEmpty(product.Photo))
             {
-                string path = Path.Combine(Application.StartupPath, "ProductPhotos", photo);
+                string path = Path.Combine(Application.StartupPath, "ProductPhotos", product.Photo);
                 if (File.Exists(path)) pbFoto.Image = Image.FromFile(path);
                 else SetDefaultImage();
             }

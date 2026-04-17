@@ -13,8 +13,7 @@ namespace Forms
 {
     public partial class LoginForm : Form
     {
-        public static string UserRole { get; private set; } = "Гость";
-        public static string UserFullName { get; private set; } = "Гость";
+        public static User CurrentUser { get; private set; }
 
         public LoginForm()
         {
@@ -32,13 +31,10 @@ namespace Forms
                 MessageBox.Show("Введите логин и пароль");
                 return;
             }
-
-            string sql = $"SELECT role, full_name FROM users WHERE login='{login}' AND password='{pass}'";
-            DataTable dt = DB.Query(sql);
-            if (dt.Rows.Count == 1)
+            User user = DB.GetUser(login, pass);
+            if (user != null)
             {
-                UserRole = dt.Rows[0]["role"].ToString();
-                UserFullName = dt.Rows[0]["full_name"].ToString();
+                CurrentUser = user;
                 DialogResult = DialogResult.OK;
                 Close();
             }
@@ -50,8 +46,7 @@ namespace Forms
 
         private void BtnGuest_Click(object sender, EventArgs e)
         {
-            UserRole = "Гость";
-            UserFullName = "Гость";
+            CurrentUser = DB.GetGuestUser();
             DialogResult = DialogResult.OK;
             Close();
         }
