@@ -167,7 +167,6 @@
             this.btnLoadPhoto.Size = new System.Drawing.Size(120, 30);
             this.btnLoadPhoto.TabIndex = 2;
             this.btnLoadPhoto.Text = "Загрузить фото";
-            this.btnLoadPhoto.Click += new System.EventHandler(this.btnLoadPhoto_Click);
             // 
             // btnSave
             // 

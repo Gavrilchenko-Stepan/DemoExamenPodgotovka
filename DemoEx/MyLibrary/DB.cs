@@ -11,7 +11,7 @@ namespace MyLibrary
 {
     public class DB
     {
-        private static string connStr = "Server=localhost;Port=3306;Database=shoe_store;Uid=root;Pwd=;";
+        private static string connStr = "Server=localhost;Port=3306;Database=shoe_store;Uid=root;Pwd=vertrigo;";
 
         private static DataTable Query(string sql)
         {

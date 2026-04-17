@@ -22,13 +22,16 @@ namespace Forms
             InitializeComponent();
             _article = article;
             this.Text = (article == null) ? "Добавление товара" : "Редактирование товара";
-            LoadCategoriesAndManufacturers();
-            if (article != null) LoadProductData();
-
-            // Кнопки – только закрывают форму, без сохранения
+            this.Load += ProductEditForm_Load;      // ← подписка на событие Load
             btnSave.Click += (s, e) => this.Close();
             btnCancel.Click += (s, e) => this.Close();
             btnLoadPhoto.Click += BtnLoadPhoto_Click;
+        }
+
+        private void ProductEditForm_Load(object sender, EventArgs e)
+        {
+            LoadCategoriesAndManufacturers();
+            if (_article != null) LoadProductData();
         }
 
         private void LoadCategoriesAndManufacturers()
